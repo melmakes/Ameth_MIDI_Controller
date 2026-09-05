@@ -7,10 +7,13 @@ extern crate panic_halt;
 use hal::{clock::GenericClockController, delay::Delay, prelude::*};
 use bsp::{entry, hal, pac};
 use pac::{CorePeripherals, Peripherals};
+use xiao_m0::hal::fugit::SecsDuration;
 use xiao_m0::{self as bsp, hal::sercom::spi};
-use hal::fugit::RateExtU32;
+use hal::fugit::{RateExtU32, Duration};
+use hal::typelevel::NoneT;
+use hal::timer::TimerCounter;
 
-use ws2812_spi as ws2812;
+use ws2812_timer_delay as ws2812;
 
 use crate::ws2812::Ws2812;
 use smart_leds::SmartLedsWrite;
@@ -36,26 +39,15 @@ fn main() -> ! {
 
     let mut delay = Delay::new(core.SYST, &mut clocks);
 
+    //doing timers 
+    let gclk0 = clocks.gclk0();
+    let timer_clock = clocks.tcc2_tc3(&gclk0).unwrap();
+    let mut timer = TimerCounter::tc3_(&timer_clock, peripherals.TC3, &mut peripherals.PM);
+    hal::prelude::_embedded_hal_timer_CountDown::start(&mut timer, Duration<u32>::secs(1_u32));
+
     //easier names than referencing pins every time
     let (miso,mosi,sclk) = (pins.a9, pins.a10, pins.a8 );
     
-    //spi peripheral instantiation
-    let mut spi = bsp::spi_master(
-        &mut clocks,
-        3.MHz(),
-        peripherals.SERCOM0,
-        &mut pm,
-        sclk,
-        mosi,
-        miso,
-    );
-
-    //post-hoc reconfiguring
-    let mut cfg = spi.disable();
-    cfg.set_spi_mode(spi::MODE_3);
-    spi = cfg.enable();
-    
-
     //list of fun colors
     let mut data: [RGB8;7] = [RGB8::default();7];
     data[0] = RGB8{r:255,g:0,b:0};//red
@@ -69,7 +61,8 @@ fn main() -> ! {
     //list of all white
     let empty: [RGB8;7] = [RGB8::default();7];
     
-    let mut ws = Ws2812::new(spi);
+    let mut led:Led = {};
+
     //ws.mode = 
     loop {
         

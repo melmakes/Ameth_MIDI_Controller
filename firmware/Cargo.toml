@@ -11,6 +11,7 @@ smart-leds = "0.4.0"
 ws2812-rs = "0.3.1"
 ws2812-spi = {version = "0.5.1"}
 smart-leds-trait = "0.3.2"
+ws2812-timer-delay = "0.3.0"
 
 [profile.dev]
 opt-level = 1
