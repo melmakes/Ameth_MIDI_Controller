@@ -1,4 +1,3 @@
-
 #![no_main]
 #![no_std]
 
@@ -6,7 +5,6 @@ extern crate panic_halt;
 
 use hal::{clock::GenericClockController, delay::Delay, prelude::*};
 use bsp::{entry, hal, pac};
-use hal::timer::TimerCounter;
 use pac::{CorePeripherals, Peripherals};
 use xiao_m0::{self as bsp, hal::sercom::spi};
 use hal::fugit::RateExtU32;
@@ -41,7 +39,7 @@ fn main() -> ! {
     let (miso,mosi,sclk) = (pins.a9, pins.a10, pins.a8 );
     
     //spi peripheral instantiation
-    let mut spi = bsp::spi_master(
+    let spi = bsp::spi_master(
         &mut clocks,
         3.MHz(),
         peripherals.SERCOM0,
@@ -52,9 +50,9 @@ fn main() -> ! {
     );
 
     //post-hoc reconfiguring
-    let mut cfg = spi.disable();
-    cfg.set_spi_mode(spi::MODE_0);
-    spi = cfg.enable();
+    //let mut cfg = spi.disable();
+    //cfg.set_spi_mode(spi::MODE_0);
+    //spi = cfg.enable();
     
 
     //list of fun colors
@@ -72,16 +70,14 @@ fn main() -> ! {
 
     //let null: [RGB8;1] = [data[0]];
     //buffer for prerendering
-    const BUFFER_LENGTH: usize = 7 * 12;
+    const BUFFER_LENGTH: usize = 7 * 12 + 140;
     let mut buffer: [u8; BUFFER_LENGTH] = [0; BUFFER_LENGTH];
     
     let mut ws = Ws2812::new(spi, &mut buffer);
     //ws.mode = 
     loop {
-        ws.write(empty.iter().cloned()).unwrap();
-        for i in 0..data.len() {
-            ws.write(data.iter().take(i).cloned()).unwrap();
-            delay.delay_ms(1000_u32);
-        }
+        ws.write(data.iter().cloned()).unwrap();
+        delay.delay_ms(1000_u32);  
+        
     }
 }

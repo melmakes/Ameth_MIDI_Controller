@@ -8,6 +8,6 @@ cargo:rustc-check-cfg=cfg(cortex_m)
 cargo:rustc-check-cfg=cfg(has_fpu)
 cargo:rustc-cfg=cortex_m
 cargo:rustc-cfg=armv6m
-cargo:rustc-link-search=C:\Users\blake\Documents\Rust Projects\ameth04\target\thumbv6m-none-eabi\debug\build\cortex-m-rt-bb33fed3aecad165\out
+cargo:rustc-link-search=C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware\target\thumbv6m-none-eabi\debug\build\cortex-m-rt-bb33fed3aecad165\out
 cargo:rerun-if-changed=build.rs
 cargo:rerun-if-changed=link.x.in
