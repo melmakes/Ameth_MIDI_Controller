@@ -1,23 +1,22 @@
-
 #![no_main]
 #![no_std]
 
-extern crate panic_halt;
+use panic_halt as _;
 
-use hal::{clock::GenericClockController, delay::Delay, prelude::*};
-use bsp::{entry, hal, pac};
-use pac::{CorePeripherals, Peripherals};
-use xiao_m0::hal::fugit::SecsDuration;
-use xiao_m0::{self as bsp, hal::sercom::spi};
-use hal::fugit::{RateExtU32, Duration};
-use hal::typelevel::NoneT;
+use bsp::hal;
+use bsp::pac;
+use xiao_m0 as bsp;
+
+use bsp::entry;
+use hal::{clock::GenericClockController, delay::Delay, fugit::ExtU32};
+use hal::ehal::delay::DelayNs;
 use hal::timer::TimerCounter;
+use hal::timer_traits::InterruptDrivenTimer;
+use pac::{CorePeripherals, Peripherals};
+
+use smart_leds::{RGB8, SmartLedsWrite};
 
 use ws2812_timer_delay as ws2812;
-
-use crate::ws2812::Ws2812;
-use smart_leds::SmartLedsWrite;
-use smart_leds_trait::RGB8;
 
 #[entry]
 fn main() -> ! {   
@@ -30,10 +29,6 @@ fn main() -> ! {
         &mut peripherals.SYSCTRL,
         &mut peripherals.NVMCTRL,
     );
-
-    //getting peripherals
-    let mut pm= peripherals.PM;
-
     //getting pins
     let pins = bsp::Pins::new(peripherals.PORT);
 
@@ -43,11 +38,14 @@ fn main() -> ! {
     let gclk0 = clocks.gclk0();
     let timer_clock = clocks.tcc2_tc3(&gclk0).unwrap();
     let mut timer = TimerCounter::tc3_(&timer_clock, peripherals.TC3, &mut peripherals.PM);
-    hal::prelude::_embedded_hal_timer_CountDown::start(&mut timer, Duration<u32>::secs(1_u32));
+    timer.start(ExtU32::nanos(334_u32));
 
     //easier names than referencing pins every time
-    let (miso,mosi,sclk) = (pins.a9, pins.a10, pins.a8 );
+    let neopixel_pin = pins.a10.into_push_pull_output();
     
+    //setting up ws2812 driver
+    let mut neopixel = ws2812::Ws2812::new(timer, neopixel_pin);
+
     //list of fun colors
     let mut data: [RGB8;7] = [RGB8::default();7];
     data[0] = RGB8{r:255,g:0,b:0};//red
@@ -61,17 +59,15 @@ fn main() -> ! {
     //list of all white
     let empty: [RGB8;7] = [RGB8::default();7];
     
-    let mut led:Led = {};
-
     //ws.mode = 
     loop {
-        
+
         //writes our designated colors?
-        ws.write(data.iter().cloned())
+        neopixel.write(data.iter().cloned())
             .expect("we need to be able to iterate");
         delay.delay_ms(500_u32);
         //writes white?
-        ws.write(empty.iter().cloned())
+        neopixel.write(empty.iter().cloned())
             .expect("we need to be able to iterate after a delay");
         delay.delay_ms(500_u32);
     }

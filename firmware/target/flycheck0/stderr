@@ -1,33 +1,10 @@
-   0.182805200s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint: fingerprint error for firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware)/Check { test: false }/TargetInner { name: "firmware", doc: true, ..: with_path("C:\\Users\\blake\\Documents\\Rust Projects\\Ameth_MIDI_Controller\\firmware\\src\\main.rs", Edition2021) }
-   0.182885100s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint:     err: failed to read `C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware\target\thumbv6m-none-eabi\debug\.fingerprint\firmware-e30b89e31aeee861\bin-firmware`
-
-Caused by:
-    The system cannot find the file specified. (os error 2)
-
-Stack backtrace:
-   0: git_midx_writer_dump
-   1: git_midx_writer_dump
-   2: git_midx_writer_dump
-   3: git_midx_writer_dump
-   4: git_filter_source_repo
-   5: git_filter_source_repo
-   6: git_filter_source_repo
-   7: git_filter_source_repo
-   8: git_filter_source_repo
-   9: git_filter_source_repo
-  10: git_filter_source_repo
-  11: git_libgit2_prerelease
-  12: <unknown>
-  13: <unknown>
-  14: <unknown>
-  15: <unknown>
-  16: git_midx_writer_dump
-  17: git_filter_source_repo
-  18: git_midx_writer_dump
-  19: BaseThreadInitThunk
-  20: RtlUserThreadStart
-   0.250202100s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint: fingerprint error for firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware)/Check { test: true }/TargetInner { name: "firmware", doc: true, ..: with_path("C:\\Users\\blake\\Documents\\Rust Projects\\Ameth_MIDI_Controller\\firmware\\src\\main.rs", Edition2021) }
-   0.250232400s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint:     err: failed to read `C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware\target\thumbv6m-none-eabi\debug\.fingerprint\firmware-5e55eb57ab98359e\test-bin-firmware`
+   0.171519500s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint: stale: changed "C:\\Users\\blake\\Documents\\Rust Projects\\Ameth_MIDI_Controller\\firmware\\src\\main.rs"
+   0.171580100s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint:           (vs) "C:\\Users\\blake\\Documents\\Rust Projects\\Ameth_MIDI_Controller\\firmware\\target\\thumbv6m-none-eabi\\debug\\.fingerprint\\firmware-de6e717605e86ad2\\dep-bin-firmware"
+   0.171589900s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint:                FileTime { seconds: 13441235880, nanos: 946517600 } < FileTime { seconds: 13441235904, nanos: 554542600 }
+   0.171953000s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint: fingerprint dirty for firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware)/Check { test: false }/TargetInner { name: "firmware", doc: true, ..: with_path("C:\\Users\\blake\\Documents\\Rust Projects\\Ameth_MIDI_Controller\\firmware\\src\\main.rs", Edition2021) }
+   0.171985600s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleItem(ChangedFile { reference: "C:\\Users\\blake\\Documents\\Rust Projects\\Ameth_MIDI_Controller\\firmware\\target\\thumbv6m-none-eabi\\debug\\.fingerprint\\firmware-de6e717605e86ad2\\dep-bin-firmware", reference_mtime: FileTime { seconds: 13441235880, nanos: 946517600 }, stale: "C:\\Users\\blake\\Documents\\Rust Projects\\Ameth_MIDI_Controller\\firmware\\src\\main.rs", stale_mtime: FileTime { seconds: 13441235904, nanos: 554542600 } }))
+   0.218333800s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint: fingerprint error for firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware)/Check { test: true }/TargetInner { name: "firmware", doc: true, ..: with_path("C:\\Users\\blake\\Documents\\Rust Projects\\Ameth_MIDI_Controller\\firmware\\src\\main.rs", Edition2021) }
+   0.218365200s  INFO prepare_target{force=false package_id=firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware) target="firmware"}: cargo::core::compiler::fingerprint:     err: failed to read `C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware\target\thumbv6m-none-eabi\debug\.fingerprint\firmware-d1bb16b729165a0f\test-bin-firmware`
 
 Caused by:
     The system cannot find the file specified. (os error 2)
@@ -55,6 +32,4 @@ Stack backtrace:
   19: BaseThreadInitThunk
   20: RtlUserThreadStart
     Checking firmware v0.1.0 (C:\Users\blake\Documents\Rust Projects\Ameth_MIDI_Controller\firmware)
-error: could not compile `firmware` (bin "firmware" test) due to 3 previous errors; 10 warnings emitted
-warning: build failed, waiting for other jobs to finish...
-error: could not compile `firmware` (bin "firmware") due to 2 previous errors; 10 warnings emitted
+error: could not compile `firmware` (bin "firmware" test) due to 1 previous error
