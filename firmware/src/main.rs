@@ -1,19 +1,22 @@
 #![no_main]
 #![no_std]
 
-extern crate panic_halt;
+use panic_halt as _;
 
-use hal::{clock::GenericClockController, delay::Delay, prelude::*};
-use bsp::{entry, hal, pac};
+use bsp::hal;
+use bsp::pac;
+use xiao_m0 as bsp;
+
+use bsp::entry;
+use hal::{clock::GenericClockController, delay::Delay, fugit::ExtU32};
+use hal::ehal::delay::DelayNs;
+use hal::timer::TimerCounter;
+use hal::timer_traits::InterruptDrivenTimer;
 use pac::{CorePeripherals, Peripherals};
-use xiao_m0::{self as bsp, hal::sercom::spi};
-use hal::fugit::RateExtU32;
 
-use ws2812_spi::prerendered as ws2812;
+use smart_leds::{RGB8, SmartLedsWrite};
 
-use crate::ws2812::Ws2812;
-use smart_leds::SmartLedsWrite;
-use smart_leds_trait::RGB8;
+use ws2812_timer_delay as ws2812;
 
 #[entry]
 fn main() -> ! {   
@@ -26,34 +29,22 @@ fn main() -> ! {
         &mut peripherals.SYSCTRL,
         &mut peripherals.NVMCTRL,
     );
-
-    //getting peripherals
-    let mut pm= peripherals.PM;
-
     //getting pins
     let pins = bsp::Pins::new(peripherals.PORT);
 
     let mut delay = Delay::new(core.SYST, &mut clocks);
 
-    //easier names than referencing pins every time
-    let (miso,mosi,sclk) = (pins.a9, pins.a10, pins.a8 );
-    
-    //spi peripheral instantiation
-    let spi = bsp::spi_master(
-        &mut clocks,
-        3.MHz(),
-        peripherals.SERCOM0,
-        &mut pm,
-        sclk,
-        mosi,
-        miso,
-    );
+    //doing timers 
+    let gclk0 = clocks.gclk0();
+    let timer_clock = clocks.tcc2_tc3(&gclk0).unwrap();
+    let mut timer = TimerCounter::tc3_(&timer_clock, peripherals.TC3, &mut peripherals.PM);
+    timer.start(ExtU32::nanos(334_u32));
 
-    //post-hoc reconfiguring
-    //let mut cfg = spi.disable();
-    //cfg.set_spi_mode(spi::MODE_0);
-    //spi = cfg.enable();
+    //easier names than referencing pins every time
+    let neopixel_pin = pins.a10.into_push_pull_output();
     
+    //setting up ws2812 driver
+    let mut neopixel = ws2812::Ws2812::new(timer, neopixel_pin);
 
     //list of fun colors
     let mut data: [RGB8;7] = [RGB8::default();7];
@@ -67,17 +58,17 @@ fn main() -> ! {
     
     //list of all white
     let empty: [RGB8;7] = [RGB8::default();7];
-
-    //let null: [RGB8;1] = [data[0]];
-    //buffer for prerendering
-    const BUFFER_LENGTH: usize = 7 * 12 + 140;
-    let mut buffer: [u8; BUFFER_LENGTH] = [0; BUFFER_LENGTH];
     
-    let mut ws = Ws2812::new(spi, &mut buffer);
     //ws.mode = 
     loop {
-        ws.write(data.iter().cloned()).unwrap();
-        delay.delay_ms(1000_u32);  
-        
+
+        //writes our designated colors?
+        neopixel.write(data.iter().cloned())
+            .expect("we need to be able to iterate");
+        delay.delay_ms(500_u32);
+        //writes white?
+        neopixel.write(empty.iter().cloned())
+            .expect("we need to be able to iterate after a delay");
+        delay.delay_ms(500_u32);
     }
 }
